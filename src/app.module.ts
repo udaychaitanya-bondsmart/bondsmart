@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { OtpModule } from './otp/otp.module.js';
+import { MailModule } from './mail/mail.module.js';
 
 @Module({
   imports: [
@@ -27,6 +29,7 @@ import { OtpModule } from './otp/otp.module.js';
       }),
     }),
     OtpModule,
+    MailModule,
   ],
   controllers: [AppController],
   providers: [AppService],
