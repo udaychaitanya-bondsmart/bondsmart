@@ -1,35 +1,38 @@
+
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { OtpModule } from './otp/otp.module.js';
-import { MailModule } from './mail/mail.module.js';
+
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
+import { UsersModule } from './users/users.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
+    // Load environment variables
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+
+    // PostgreSQL connection
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
+        type: 'postgres' as const,
         host: configService.get<string>('DB_HOST'),
-        port: Number(configService.get<number>('DB_PORT')),
+        port: Number(configService.get<string>('DB_PORT')),
         username: configService.get<string>('DB_USERNAME'),
         password: configService.get<string>('DB_PASSWORD'),
         database: configService.get<string>('DB_DATABASE'),
-
         autoLoadEntities: true,
-        synchronize: true,
-        migrationsRun: false,
+        synchronize: false,
       }),
     }),
-    OtpModule,
-    MailModule,
+
+    UsersModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
