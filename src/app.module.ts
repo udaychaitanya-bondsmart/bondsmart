@@ -5,6 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { SessionsModule } from './sessions/sessions.module.js';
+import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
 
 @Module({
@@ -16,11 +17,10 @@ import { AuthModule } from './auth/auth.module.js';
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-
       useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
+        type: 'postgres' as const,
         host: configService.get<string>('DB_HOST'),
-        port: configService.get<number>('DB_PORT'),
+        port: Number(configService.get<string>('DB_PORT')),
         username: configService.get<string>('DB_USERNAME'),
         password: configService.get<string>('DB_PASSWORD'),
         database: configService.get<string>('DB_DATABASE'),
@@ -31,9 +31,9 @@ import { AuthModule } from './auth/auth.module.js';
     }),
 
     SessionsModule,
+    UsersModule,
     AuthModule,
   ],
-
   controllers: [AppController],
   providers: [AppService],
 })
